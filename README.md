@@ -1,4 +1,28 @@
-Note: due to some legal issues and the current studios using the engine developed internally for them, I'm unable to release the same code base here. Therefore a new revision with certain changes/differences with we have already sold as a closed source must be developed and get open sourced here. Unfortunately I am very busy at the moment with other projects at until end of 2025. Will update this repo beginning of 2026 with a new version. Currently I need front-end developer/designers contributors for this project as we need some UI for management dashboard. If you were interested please drop me a line at my LinkedIn message or email.
+> **Archived in December 2026.** This repository is read-only and the Java code will not be published here.
+> The idea lives on as **[VolsGames](https://github.com/Vols-Industries/volsgames)**, a rewrite in Rust. Website and docs: https://volsgames.com
+
+## Why it stopped here
+
+Every time I sat down to write the Java version, the design below lost an argument against its own title:
+
+- **TCP head-of-line blocking.** WebSocket runs on TCP, so one lost packet holds back every message queued behind it. No amount of clever Java fixes that. Low latency wants datagrams: QUIC natively and WebTransport in the browser, with WebSocket only as a fallback. On the JVM a QUIC server means a native library over JNI, and server side WebTransport was basically not there.
+- **Redis Pub/Sub on the hot path.** Every move went to every server and then to every client: an extra network hop and fan-out that grows with servers times clients. It was only needed because round-robin load balancing splits one match accross servers. Routing by room, where all players of a match land on one process, removes the broker completely.
+- **The garbage collector.** A stable p99 on the JVM means fighting allocation in every message path and tuning the GC until it behaves. In Rust there is no GC to fight.
+- **Server side game logic.** The next step was letting a game run its own small piece of logic inside a room, sandboxed and metered. WebAssembly runtimes like wasmtime are at home in Rust.
+- **Nothing was measured.** The title promised ultra low latency and the repo had no load test. The new engine ships a bot load generator that reports p50, p99 and p99.9.
+
+So instead of patching a design I no longer believed in, I started over.
+
+## Where to go now
+
+- Engine, Rust, Apache-2.0: https://github.com/Vols-Industries/volsgames
+- JavaScript SDK: https://github.com/Vols-Industries/volsgames-sdk-js
+- Docs and API reference: https://volsgames.com/docs
+- The original 2025 post: https://medium.com/@ericjalal.fi/designing-an-ultra-low-latency-open-source-game-server-in-java-ede4baa5ffe4
+
+The original README is kept below exactly as it was written in 2025, minus the call for contributors.
+
+---
 
 Below is the data that you can adapt to your GitHub repository by forking this repo. It explains the project’s motivation, architecture, setup instructions, and extension points for future maintainers.
 
@@ -221,10 +245,4 @@ UltraLowLatencyGameServer/
 
 ## **License**
 
-MIT License – Feel free to modify and distribute. Contributions are welcome!
-
-Happy coding and scaling! If you have any questions, open an issue. We’d love to hear how you’re using this for your own game projects.
-
-I would keep updating this project with new features and improvements. If you have any suggestions, feel free to open an issue or a pull request. If you want to use this project
-please give me a star and fork this project. It will help me a lot. Thank you for reading this README.md file. Have a nice day! 😊
-
+MIT License – Feel free to modify and distribute.
